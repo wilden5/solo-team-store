@@ -15,6 +15,7 @@ import {
   type SortOrder,
   sortProducts,
 } from './core/filters.ts';
+import { loadCart, saveCart } from './core/storage.ts';
 
 export class App {
   private readonly root: HTMLElement;
@@ -24,7 +25,7 @@ export class App {
   private productsStatus: ProductStatus = 'loading';
   private errorMessage: string | null = null;
   private currentRoute: string = '';
-  private cartItems: CartItem[] = [];
+  private cartItems: CartItem[] = loadCart();
   private appliedPromoCode: string | null = null;
 
   constructor(root: HTMLElement) {
@@ -56,7 +57,10 @@ export class App {
             this.products,
             this.errorMessage,
             () => this.loadProducts(),
-            (product: Product) => (this.cartItems = addToCart(this.cartItems, product)),
+            (product: Product) => {
+              this.cartItems = addToCart(this.cartItems, product);
+              saveCart(this.cartItems);
+            },
             (query: string) => filterProducts(this.products, query),
             (category: string) => filterProductsByCategory(this.products, category),
             (from: string, to: string) => filterByPrice(this.products, from, to),
