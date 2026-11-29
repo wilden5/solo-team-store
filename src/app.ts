@@ -75,6 +75,7 @@ export class App {
             this.appliedPromoCode,
             (item: CartItem) => this.handleRemoveItem(item),
             (code: string) => (this.appliedPromoCode = code),
+            () => saveCart(this.cartItems),
           ),
         );
         break;
@@ -123,6 +124,7 @@ export class App {
 
   private handleRemoveItem(itemToRemove: CartItem): CartItem[] {
     this.cartItems = removeFromCart(itemToRemove, this.cartItems);
+    saveCart(this.cartItems);
     return this.cartItems;
   }
 }
