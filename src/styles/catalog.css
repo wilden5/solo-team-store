@@ -146,3 +146,55 @@
 .catalog-buttons button.active {
   font-weight: 600;
 }
+
+/* Sort dropdown */
+.sort-select {
+  align-self: flex-start;
+  padding: 12px 16px;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  outline: none;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sort-select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+/* Reset filters button */
+.reset-filters-button {
+  align-self: flex-start;
+  padding: 12px 22px;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: var(--color-card);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.reset-filters-button:hover {
+  color: #ffffff;
+  background: var(--color-accent);
+}
+
+/* Empty result message */
+.catalog-empty-message {
+  grid-column: 1 / -1;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 1.05rem;
+  background: var(--color-card);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}

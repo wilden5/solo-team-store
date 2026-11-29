@@ -8,7 +8,13 @@ import { FALLBACK_PRODUCTS } from './mocks/fallback-products.ts';
 import { renderCartPage } from './ui/pages/cart.ts';
 import type { CartItem } from './types/cart.ts';
 import { addToCart, removeFromCart } from './core/cart.ts';
-import { filterByPrice, filterProducts, filterProductsByCategory } from './core/filters.ts';
+import {
+  filterByPrice,
+  filterProducts,
+  filterProductsByCategory,
+  type SortOrder,
+  sortProducts,
+} from './core/filters.ts';
 
 export class App {
   private readonly root: HTMLElement;
@@ -54,6 +60,7 @@ export class App {
             (query: string) => filterProducts(this.products, query),
             (category: string) => filterProductsByCategory(this.products, category),
             (from: string, to: string) => filterByPrice(this.products, from, to),
+            (sortOrder: SortOrder) => sortProducts(this.products, sortOrder),
           ),
         );
         break;
