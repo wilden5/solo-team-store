@@ -12,6 +12,7 @@ export const renderCartPage = (
   initialPromoCode: string | null,
   onRemove: (item: CartItem) => CartItem[],
   onApplyPromo: (code: string) => void,
+  onCartChange: () => void,
 ): HTMLElement => {
   let currentItems = initialCartItems;
   let appliedPromoCode: string | null = initialPromoCode;
@@ -88,6 +89,7 @@ export const renderCartPage = (
       increaseItemQuantity(item);
       updateRowUI(item, productQuantity, cartLineTotalPrice);
       updateCartSummary();
+      onCartChange();
     });
     domHelper.appendChildToElement(buttonsWrapper, increaseQuantityButton);
 
@@ -100,6 +102,7 @@ export const renderCartPage = (
       decreaseItemQuantity(item);
       updateRowUI(item, productQuantity, cartLineTotalPrice);
       updateCartSummary();
+      onCartChange();
     });
     domHelper.appendChildToElement(buttonsWrapper, decreaseQuantityButton);
 
