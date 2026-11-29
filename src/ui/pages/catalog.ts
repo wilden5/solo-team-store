@@ -1,6 +1,7 @@
 import type { Product, ProductStatus } from '../../types/product.ts';
 import domHelper from '../../utils/dom-helper.ts';
 import { createProductCard } from '../components/product-card.ts';
+import type { SortOrder } from '../../core/filters.ts';
 
 const ALL_CATEGORIES = 'all-categories';
 
@@ -44,12 +45,56 @@ const createProductList = (
 ): HTMLElement => {
   const productCardsWrapper = domHelper.createElement('div', { className: 'products-wrapper' });
 
+  if (products.length === 0) {
+    const emptyMessage = domHelper.createElement('p', {
+      className: 'catalog-empty-message',
+      textContent: 'Nothing found',
+    });
+    domHelper.appendChildToElement(productCardsWrapper, emptyMessage);
+    return productCardsWrapper;
+  }
+
   products.forEach((product) => {
     const card = createProductCard(product, onAddToCart);
     domHelper.appendChildToElement(productCardsWrapper, card);
   });
 
   return productCardsWrapper;
+};
+
+const createSortSelect = (onSortChange: (order: SortOrder) => void): HTMLSelectElement => {
+  const select = domHelper.createElement('select', {
+    className: 'sort-select',
+    ariaLabel: 'Sort by price',
+  });
+
+  const options: { value: SortOrder; label: string }[] = [
+    { value: 'default', label: 'Default order' },
+    { value: 'price-asc', label: 'Price: Low to High' },
+    { value: 'price-desc', label: 'Price: High to Low' },
+  ];
+
+  options.forEach(({ value, label }) => {
+    const option = domHelper.createElement('option', { value, textContent: label });
+    domHelper.appendChildToElement(select, option);
+  });
+
+  select.addEventListener('change', () => {
+    onSortChange(select.value as SortOrder);
+  });
+
+  return select;
+};
+
+const createResetButton = (onReset: () => void): HTMLButtonElement => {
+  const button = domHelper.createElement('button', {
+    className: 'reset-filters-button',
+    textContent: 'Reset filters',
+    type: 'button',
+  });
+  button.addEventListener('click', onReset);
+
+  return button;
 };
 
 const createCategoryButtons = (
@@ -117,6 +162,7 @@ export const renderCatalogPage = (
   onFilterProducts: (filterValue: string) => Product[],
   onSelectCategory: (category: string) => Product[],
   onFilterByPrice: (from: string, to: string) => Product[],
+  onSortProducts: (sortOrder: SortOrder) => Product[],
 ): HTMLElement => {
   const container = domHelper.createElement('div', { className: 'catalog-page' });
 
@@ -124,13 +170,35 @@ export const renderCatalogPage = (
   let currentCategory = ALL_CATEGORIES;
   let currentFrom = '';
   let currentTo = '';
+  let currentSort: SortOrder = 'default';
+
   let listWrapper = createProductList(products, onAddToCart);
+
+  const updateProductList = (): void => {
+    const byQuery = onFilterProducts(currentQuery);
+    const byCategory = onSelectCategory(currentCategory);
+    const byPrice = onFilterByPrice(currentFrom, currentTo);
+    const sorted = onSortProducts(currentSort);
+
+    const combinedAndSorted = sorted.filter(
+      (product) =>
+        byQuery.includes(product) && byCategory.includes(product) && byPrice.includes(product),
+    );
+
+    const newListWrapper = createProductList(combinedAndSorted, onAddToCart);
+    listWrapper.replaceWith(newListWrapper);
+    listWrapper = newListWrapper;
+  };
 
   const filterInput = domHelper.createElement('input', {
     className: 'filter-input',
     type: 'text',
     placeholder: 'Search...',
     ariaLabel: 'Search',
+  });
+  filterInput.addEventListener('input', () => {
+    currentQuery = filterInput.value;
+    updateProductList();
   });
   domHelper.appendChildToElement(container, filterInput);
 
@@ -140,31 +208,33 @@ export const renderCatalogPage = (
   });
   domHelper.appendChildToElement(container, categoryButtons);
 
-  const updateProductList = (): void => {
-    const byQuery = onFilterProducts(currentQuery);
-    const byCategory = onSelectCategory(currentCategory);
-    const byPrice = onFilterByPrice(currentFrom, currentTo);
-
-    const combined = byQuery.filter(
-      (product) => byCategory.includes(product) && byPrice.includes(product),
-    );
-
-    const newListWrapper = createProductList(combined, onAddToCart);
-    listWrapper.replaceWith(newListWrapper);
-    listWrapper = newListWrapper;
-  };
-
-  filterInput.addEventListener('input', () => {
-    currentQuery = filterInput.value;
-    updateProductList();
-  });
-
   const priceFilters = createPriceFilters((from, to) => {
     currentFrom = from;
     currentTo = to;
     updateProductList();
   });
   domHelper.appendChildToElement(container, priceFilters);
+
+  const sortSelect = createSortSelect((order) => {
+    currentSort = order;
+    updateProductList();
+  });
+  domHelper.appendChildToElement(container, sortSelect);
+
+  const resetButton = createResetButton(() => {
+    currentQuery = '';
+    currentCategory = ALL_CATEGORIES;
+    currentFrom = '';
+    currentTo = '';
+    currentSort = 'default';
+
+    filterInput.value = '';
+    sortSelect.value = 'default';
+    priceFilters.querySelectorAll('input').forEach((input) => (input.value = ''));
+
+    updateProductList();
+  });
+  domHelper.appendChildToElement(container, resetButton);
 
   switch (currentStatus) {
     case 'loading':

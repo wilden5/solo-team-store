@@ -1,5 +1,7 @@
 import type { Product } from '../types/product.ts';
 
+export type SortOrder = 'default' | 'price-asc' | 'price-desc';
+
 export const filterProducts = (products: Product[], query: string): Product[] => {
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -30,4 +32,16 @@ export const filterByPrice = (
   const maxPrice = toValue.trim() === '' || Number.isNaN(parsedMax) ? Infinity : parsedMax;
 
   return products.filter(({ price }) => price >= minPrice && price <= maxPrice);
+};
+
+export const sortProducts = (products: Product[], sortOrder: SortOrder): Product[] => {
+  if (sortOrder === 'price-asc') {
+    return [...products].sort((a, b) => a.price - b.price);
+  }
+
+  if (sortOrder === 'price-desc') {
+    return [...products].sort((a, b) => b.price - a.price);
+  }
+
+  return products;
 };
